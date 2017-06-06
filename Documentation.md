@@ -145,6 +145,33 @@ t.Run("Once", func(t *testing.T) {
 })
 ```
 
+### Insert Id with `.WithId(int64)`
+
+In order to emulate `INSERT` requests, we can mock ID returned with `.WithId(int64)` method.
+
+```go
+//Somewhere in the code
+func InsertRecord(db *sql.DB) int64  {
+   res, err := db.Exec(`INSERT INTO foo VALUES("bar", ?))`, "value")
+   if err != nil {
+     return 0
+   }
+   id, _ := res.LastInsertId()
+   return id
+}
+
+// Test code
+t.Run("Last insert id", func(t *testing.T) {
+   var mockedId int64
+   mockedId = 64
+   Catcher.Reset().NewMock().WithQuery("INSERT INTO foo").WithId(mockedId)
+   returnedId := InsertRecord(DB)
+   if returnedId != mockedId {
+     t.Fatalf("Last insert id not returned. Expected: [%v] , Got: [%v]", mockedId, returnedId)
+   }
+})
+```
+
 ### Emulate exceptions
 
 You could emulate exceptions or error during the request by saying it fake `FakeResponse` object.
