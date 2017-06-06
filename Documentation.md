@@ -11,14 +11,14 @@ import (
 )
 
 func SetupTests() *sql.DB { // or *gorm.DB
-  sql.Register("fake_test", mocket.FakeDriver{})
+  mocket.Catcher.Register() // Safe register. Allowed multiple calls to save
   // GORM
-  db, err := gorm.Open("fake_test", "connection_string") // Could be any connection string
+  db, err := gorm.Open(mocket.DRIVER_NAME, "connection_string") // Could be any connection string
   DB = db
 
    // OR
    // Regular sql package usage
-   db, err := sql.Open(driver, source)
+   db, err := sql.Open(mocket.DRIVER_NAME, "connection_string")
 
    return db
 }
